@@ -22,7 +22,7 @@ Dos proyectos .NET (`net10.0`) basados en `JustArchiNET/ASF-PluginTemplate`, con
 | `ConfigStore` | Configuración por bot (`<bot>.config.json`); única fuente de configuración, con validación y cache en memoria (los cambios por web/IPC/comandos se aplican al instante). | `Storage/ConfigStore.cs` |
 | `JsonFileStore` | Lectura/escritura JSON atómica en `config/AchievementDrift/`. | `Storage/JsonFileStore.cs` |
 | `SafetyRules` | **Lógica pura.** Decide si un appid es elegible (Blacklist, Allowlist, VAC, online, sin logros, sin datos). | `Core/SafetyRules.cs` |
-| `PlanGenerator` | **Lógica pura.** Crea y amplía planes (presupuesto, orden ponderado, espaciado). | `Core/PlanGenerator.cs` |
+| `PlanGenerator` | **Lógica pura.** Crea y amplía planes (presupuesto, orden por % descendente, espaciado). | `Core/PlanGenerator.cs` |
 | `ActiveWindow` | **Lógica pura.** Franja `HH:mm-HH:mm` (puede cruzar la medianoche; inicio = fin es todo el día). Recibe un conversor UTC → hora local en vez de un `TimeZoneInfo`. | `Core/ActiveWindow.cs` |
 | `TimeZones` | Único sitio que nombra `TimeZoneInfo`: busca zonas IANA y crea el conversor de `ActiveWindow`. Si la build no tiene zonas horarias (`Available = false`), usa la hora del sistema y `TimeZone` se rechaza al validar. | `Core/TimeZones.cs` |
 | `DriftEngine` | **Lógica pura.** Un tick: huecos de juegos activos, minutos activos, siguiente desbloqueo. | `Core/DriftEngine.cs` |

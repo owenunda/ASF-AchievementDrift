@@ -373,9 +373,11 @@ async function init() {
 	initLanguage(() => {
 		refresh();
 		refreshAchievementsDialog();
+		renderUpdateDialog();
 	});
 
 	initAchievementsDialog();
+	initUpdateDialog();
 	initHelpToc();
 
 	for (const button of document.querySelectorAll("nav button")) {
@@ -426,6 +428,12 @@ async function init() {
 	}
 
 	await refresh();
+
+	// Sin contraseña válida no se pregunta otra vez: el aviso espera a la próxima visita
+	if (!unauthorized) {
+		checkForUpdate();
+	}
+
 	setInterval(() => {
 		// En pausa mientras no estemos autorizados; se reanuda tras cualquier petición correcta
 		if (!unauthorized) {

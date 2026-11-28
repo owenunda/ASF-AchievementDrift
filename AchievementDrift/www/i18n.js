@@ -100,7 +100,22 @@ const I18N = {
 		progress: "Achievements unlocked: {unlocked} of {total}",
 		offlineNote: "Could not query Steam live (is the bot offline?): only the plan's achievements are shown.",
 		ariaUnlocked: "Unlocked",
-		ariaLocked: "Locked"
+		ariaLocked: "Locked",
+		updTitle: "AchievementDrift {version} is available",
+		updCurrent: "You have version {version}.",
+		updWhatsNew: "What's new",
+		updAutoOnTitle: "Automatic updates are on",
+		updAutoOn: "ASF will install it by itself when it starts or on its next update check. You don't need to do anything.",
+		updAutoOffTitle: "Update by itself from now on",
+		updStep1: "Open config/ASF.json in your ASF folder.",
+		updStep2: "Add this line (if you already have a PluginsUpdateList, add AchievementDrift to it):",
+		updStep3: "Restart ASF. It will install this version and every new one by itself.",
+		updManual: "Or update by hand: download the zip, extract it into plugins/AchievementDrift/ and restart ASF.",
+		updCopy: "Copy",
+		updCopied: "Copied",
+		updDontShow: "Don't show again for this version",
+		updNotes: "Release notes on GitHub",
+		updDownload: "Download {file}"
 	},
 	es: {
 		backTitle: "Volver al panel de ASF",
@@ -198,7 +213,22 @@ const I18N = {
 		progress: "Logros conseguidos: {unlocked} de {total}",
 		offlineNote: "No se pudo consultar Steam en vivo (¿bot desconectado?): se muestran solo los logros del plan.",
 		ariaUnlocked: "Conseguido",
-		ariaLocked: "Pendiente"
+		ariaLocked: "Pendiente",
+		updTitle: "Ya está disponible AchievementDrift {version}",
+		updCurrent: "Tienes la versión {version}.",
+		updWhatsNew: "Novedades",
+		updAutoOnTitle: "Las actualizaciones automáticas están activadas",
+		updAutoOn: "ASF la instalará solo al arrancar o en su próxima comprobación de actualizaciones. No tienes que hacer nada.",
+		updAutoOffTitle: "Que se actualice solo a partir de ahora",
+		updStep1: "Abre config/ASF.json en tu carpeta de ASF.",
+		updStep2: "Añade esta línea (si ya tienes PluginsUpdateList, agrega AchievementDrift a esa lista):",
+		updStep3: "Reinicia ASF. Instalará esta versión y cada versión nueva por sí solo.",
+		updManual: "O actualiza a mano: descarga el zip, extráelo en plugins/AchievementDrift/ y reinicia ASF.",
+		updCopy: "Copiar",
+		updCopied: "Copiado",
+		updDontShow: "No volver a mostrar para esta versión",
+		updNotes: "Notas de la versión en GitHub",
+		updDownload: "Descargar {file}"
 	}
 };
 

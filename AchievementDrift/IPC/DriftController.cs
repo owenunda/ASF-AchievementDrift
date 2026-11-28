@@ -6,9 +6,11 @@ using System.Net;
 using System.Threading.Tasks;
 using AchievementDrift.Core;
 using AchievementDrift.Runtime;
+using ArchiSteamFarm.Core;
 using ArchiSteamFarm.IPC.Controllers.Api;
 using ArchiSteamFarm.IPC.Responses;
 using ArchiSteamFarm.Steam;
+using ArchiSteamFarm.Storage;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AchievementDrift.IPC;
@@ -22,6 +24,16 @@ public sealed class DriftController : ArchiController {
 		IReadOnlyList<string> names = Bot.BotsReadOnly?.Keys.OrderBy(static name => name, StringComparer.OrdinalIgnoreCase).ToList() ?? [];
 
 		return Ok(new GenericResponse<IReadOnlyList<string>>(names));
+	}
+
+	/// <summary>Versión del plugin y de ASF, y si ASF tiene activadas las actualizaciones automáticas de este plugin.</summary>
+	[HttpGet("Info")]
+	[ProducesResponseType<GenericResponse<PluginInfo>>((int) HttpStatusCode.OK)]
+	public ActionResult<GenericResponse> InfoGet() {
+		Version version = typeof(DriftController).Assembly.GetName().Version ?? new Version(0, 0);
+		int asfMajor = typeof(ASF).Assembly.GetName().Version?.Major ?? 0;
+
+		return Ok(new GenericResponse<PluginInfo>(new PluginInfo(version.ToString(), asfMajor, AutoUpdatesEnabled())));
 	}
 
 	/// <summary>Lee la configuración de AchievementDrift de un bot.</summary>
@@ -120,6 +132,20 @@ public sealed class DriftController : ArchiController {
 		} catch (CultureNotFoundException) {
 			// Idioma desconocido: se mantiene el de ASF
 		}
+	}
+
+	// Mismas reglas que PluginsCore de ASF: el plugin está en la lista (Whitelist) o no lo está (Blacklist), hay canal de
+	// actualizaciones y comprobación periódica. ASF lee esto al arrancar, así que cambiarlo exige reiniciarlo
+	private static bool AutoUpdatesEnabled() {
+		GlobalConfig? config = ASF.GlobalConfig;
+
+		if (config is not { UpdateChannel: not EUpdateChannel.None, UpdatePeriod: > 0 }) {
+			return false;
+		}
+
+		bool listed = config.PluginsUpdateList.Contains(typeof(DriftController).Assembly.GetName().Name ?? AchievementDriftPlugin.PluginName);
+
+		return config.PluginsUpdateMode == EPluginsUpdateMode.Whitelist ? listed : !listed;
 	}
 
 	// Resuelve el bot con GetBot (mismo comportamiento que ASF) y devuelve la instancia del registro interno de ASF,

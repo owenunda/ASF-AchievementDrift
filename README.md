@@ -12,7 +12,7 @@ Plugin for [ArchiSteamFarm](https://github.com/JustArchiNET/ArchiSteamFarm) that
 
 ## What it does
 
-- Achievements with a lower global unlock % take longer and tend to come **last**.
+- Achievements come out from the highest global unlock % to the lowest: rare ones come **last**, after longer waits.
 - Each game takes **at least `MinDays` calendar days** (30 by default) to complete, as long as you do not widen the active hours after its plan is created (see the FAQ).
 - The unlock order and timing are **random**.
 - It only progresses on games the bot **is playing right now** (`GamesPlayedWhileIdle` or card farming). If a game stops being played, its progress pauses.
@@ -51,10 +51,10 @@ A game's plan is created the first time an eligible game shows up as being playe
 
 1. **Candidates:** achievements that are neither unlocked nor protected, each with its global unlock % `p` (clamped to `[0.1, 100]`; 50 if Steam does not provide it).
 2. **Budget:** `T = random(MinDays, MaxDays) × window minutes per day × (pending / total)`. A calendar day cannot hold more active minutes than the window has, so a game started from scratch is not completed before `MinDays` days as long as `ActiveHours` is not widened after the plan is created (the plan is measured in active minutes: a wider window gives more minutes per day).
-3. **Order:** each achievement gets the key `k = U^(1/p)` with `U` uniform in `(0,1)` and they are sorted by descending `k` (weighted sampling). Common ones tend to come first and rare ones last.
+3. **Order:** from the highest `p` to the lowest; achievements with the same `p` are shuffled. Plans created by older versions are reordered the same way when they are loaded, reusing their planned times, so their length does not change.
 4. **Spacing:** the gap before each achievement is `(1/√p) × random(0.5, 1.5)`. Gaps are scaled to add up to `T`, with a minimum of 15 active minutes between achievements.
 
-**Example:** active hours `10:00-01:00` (15 h = 900 minutes per day), `MinDays = 30` and `MaxDays = 45`. The budget of a new game is between 30 × 900 = **27,000** and 45 × 900 = **40,500** active minutes. A 2% achievement waits on average about 6 times longer than an 80% one (`√(80/2) ≈ 6.3`), and the 2% one comes after the 80% one in about 97% of the plans.
+**Example:** active hours `10:00-01:00` (15 h = 900 minutes per day), `MinDays = 30` and `MaxDays = 45`. The budget of a new game is between 30 × 900 = **27,000** and 45 × 900 = **40,500** active minutes. A 2% achievement waits on average about 6 times longer than an 80% one (`√(80/2) ≈ 6.3`), and always comes after it.
 
 Every minute (a "tick") the plugin adds one active minute to the games in progress and unlocks at most **one achievement per tick and per bot**: the oldest pending one whose time has come. Even if several achievements are overdue (for example after a pause), the same game never unlocks two achievements less than 15 active minutes apart.
 
@@ -111,6 +111,10 @@ With ASF's defaults (`PluginsUpdateMode` = `Whitelist` and an empty `PluginsUpda
   "PluginsUpdateList": ["AchievementDrift"]
 }
 ```
+
+ASF checks when it starts and then every `UpdatePeriod` hours (24 by default). It does not matter when you turn it on: on its next check it installs the latest version available.
+
+When there is a new version, the `/drift/` panel shows a notice with what changed, a download link for your ASF version and, if automatic updates are off, how to turn them on. Tick **Don't show again for this version** to hide it until the next one.
 
 With `UpdateChannel` = `Stable` (the default) ASF only takes releases marked as stable/latest; with `PreRelease` it also takes test builds. `UpdateChannel` is set in `config/ASF.json` too. In that file enum values are numeric: `PluginsUpdateMode`: `0` = `Whitelist`, `1` = `Blacklist`; `UpdateChannel`: `1` = `Stable`, `2` = `PreRelease`.
 
