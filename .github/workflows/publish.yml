@@ -10,7 +10,8 @@ env:
   # ASF V7 broke the plugin API: every release carries a {PluginName}-V7.zip built from this commit and a {PluginName}-V6.zip
   # built from the last V6 source (with the version of this commit), so ASF picks the right one and switches when it updates
   DOTNET_SDK_VERSION_V6: 10.0
-  V6_SOURCE_REF: 1.4.0.0
+  # Branch "v6" = 1.4.0.0 plus fixes backported from main; push V6 fixes there before releasing
+  V6_SOURCE_REF: v6
   GPG_PRIVATE_KEY: ${{ secrets.ARCHIBOT_GPG_PRIVATE_KEY }} # Optional, if secret not provided, will skip signing SHA512SUMS with GPG key. You can specify your own credentials if you'd like to, simply change ARCHIBOT_GPG_PRIVATE_KEY here to the one you want to use
 
 permissions:
@@ -221,7 +222,33 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
+        fetch-depth: 0
         show-progress: false
+
+    # The web panel reads the "### Changes" section to show what's new in its update notice
+    - name: Generate release notes
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        range="${GITHUB_REF_NAME}"
+        previous="$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+
+        if [ -n "$previous" ]; then
+            range="${previous}..${GITHUB_REF_NAME}"
+        fi
+
+        changes="$(git log --no-merges --reverse --format='%s' "$range" | sed -nE 's/^(feat|fix|perf)(\([^)]*\))?!?: (.)(.*)$/- \u\3\4/p')"
+
+        {
+            if [ -n "$changes" ]; then
+                printf '### Changes · Cambios\n\n%s\n\n' "$changes"
+            fi
+
+            cat .github/RELEASE_TEMPLATE.md
+        } > release-notes.md
+
+        cat release-notes.md
 
     - name: Download plugin artifact from ubuntu-latest
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -279,7 +306,7 @@ jobs:
         allowUpdates: true
         artifactErrorsFailBuild: true
         artifacts: "out/*"
-        bodyFile: .github/RELEASE_TEMPLATE.md
+        bodyFile: release-notes.md
         immutableCreate: true
         makeLatest: true
         name: ${{ needs.publish.outputs.PLUGIN_NAME }} V${{ github.ref_name }}
