@@ -139,13 +139,13 @@ public sealed class DriftController : ArchiController {
 	private static bool AutoUpdatesEnabled() {
 		GlobalConfig? config = ASF.GlobalConfig;
 
-		if (config is not { UpdateChannel: not EUpdateChannel.None, UpdatePeriod: > 0 }) {
+		if (config is not { UpdateChannel: not GlobalConfig.EUpdateChannel.None, UpdatePeriod: > 0 }) {
 			return false;
 		}
 
 		bool listed = config.PluginsUpdateList.Contains(typeof(DriftController).Assembly.GetName().Name ?? AchievementDriftPlugin.PluginName);
 
-		return config.PluginsUpdateMode == EPluginsUpdateMode.Whitelist ? listed : !listed;
+		return config.PluginsUpdateMode == GlobalConfig.EPluginsUpdateMode.Whitelist ? listed : !listed;
 	}
 
 	// Resuelve el bot con GetBot (mismo comportamiento que ASF) y devuelve la instancia del registro interno de ASF,
