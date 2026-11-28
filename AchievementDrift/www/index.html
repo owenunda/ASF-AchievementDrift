@@ -128,10 +128,10 @@
 				<article class="doc-body">
 					<section id="en-what" class="doc-section">
 						<h2>What it does</h2>
-						<p class="lead">While ASF plays your games, AchievementDrift unlocks their achievements little by little, in a random order, so the progress looks like someone actually playing.</p>
+						<p class="lead">While ASF plays your games, AchievementDrift unlocks their achievements little by little, from the most common to the rarest, so the progress looks like someone actually playing.</p>
 						<dl class="glance">
 							<div><dt>Pace</dt><dd>A game never completes in less than <b>MinDays</b> (30 by default).</dd></div>
-							<div><dt>Order</dt><dd>Common achievements tend to come first; rare ones arrive last, after longer waits.</dd></div>
+							<div><dt>Order</dt><dd>From the highest global % to the lowest: common achievements come first, rare ones last, after longer waits.</dd></div>
 							<div><dt>Window</dt><dd>Progress only happens while the game is being played and within your <b>active hours</b>.</dd></div>
 						</dl>
 						<p>It works with the games in <code>GamesPlayedWhileIdle</code> and with card farming. <code>!play</code> cannot be detected by plugins.</p>
@@ -146,7 +146,7 @@
 							</li>
 							<li>
 								<h3>Order by rarity</h3>
-								<p>Each achievement's chance to come early grows with its global %. An 80% achievement comes before a 2% one in about 97% of plans, but the exact order changes every time.</p>
+								<p>Achievements come out from the highest global % to the lowest, like a real player working towards 100%. Achievements with the same % are shuffled. Plans created by older versions are reordered the same way, without changing their length.</p>
 							</li>
 							<li>
 								<h3>Spacing</h3>
@@ -241,6 +241,10 @@
 							<p>401: the IPC password is wrong; enter it again. 403: ASF blocked your IP for a while after several failed attempts, or IPC does not allow remote access. Wait and reload.</p>
 						</details>
 						<details class="faq">
+							<summary>How do I update the plugin?</summary>
+							<p>When a new version is out, this panel shows a notice with what changed and a download link. To have ASF install new versions by itself, add <code>"PluginsUpdateList": ["AchievementDrift"]</code> to <code>config/ASF.json</code> and restart ASF; it checks when it starts and then every <code>UpdatePeriod</code> hours (24 by default).</p>
+						</details>
+						<details class="faq">
 							<summary>The page looks half updated</summary>
 							<p>Your browser kept old files in its cache. Reload with <kbd>Ctrl</kbd> + <kbd>F5</kbd>.</p>
 						</details>
@@ -259,10 +263,10 @@
 				<article class="doc-body">
 					<section id="es-what" class="doc-section">
 						<h2>Qué hace</h2>
-						<p class="lead">Mientras ASF juega tus juegos, AchievementDrift desbloquea sus logros poco a poco y en orden aleatorio, para que el progreso parezca el de alguien que de verdad está jugando.</p>
+						<p class="lead">Mientras ASF juega tus juegos, AchievementDrift desbloquea sus logros poco a poco, del más común al más raro, para que el progreso parezca el de alguien que de verdad está jugando.</p>
 						<dl class="glance">
 							<div><dt>Ritmo</dt><dd>Un juego nunca se completa en menos de <b>MinDays</b> (30 por defecto).</dd></div>
-							<div><dt>Orden</dt><dd>Los logros comunes tienden a salir primero; los raros llegan al final, tras esperas más largas.</dd></div>
+							<div><dt>Orden</dt><dd>Del % global más alto al más bajo: los comunes salen primero y los raros al final, tras esperas más largas.</dd></div>
 							<div><dt>Horario</dt><dd>Solo avanza mientras el juego se está jugando y dentro de tu <b>horario activo</b>.</dd></div>
 						</dl>
 						<p>Funciona con los juegos de <code>GamesPlayedWhileIdle</code> y con el farmeo de cromos. Los plugins no pueden detectar <code>!play</code>.</p>
@@ -277,7 +281,7 @@
 							</li>
 							<li>
 								<h3>Orden por rareza</h3>
-								<p>La probabilidad de que un logro salga pronto crece con su % global. Uno del 80% sale antes que uno del 2% en cerca del 97% de los planes, pero el orden exacto cambia cada vez.</p>
+								<p>Los logros salen del % global más alto al más bajo, como un jugador real camino del 100 %. Los que tienen el mismo % se ordenan al azar. Los planes creados por versiones anteriores se reordenan igual, sin cambiar su duración.</p>
 							</li>
 							<li>
 								<h3>Espaciado</h3>
@@ -372,6 +376,10 @@
 							<p>401: la contraseña IPC es incorrecta; vuelve a escribirla. 403: ASF bloqueó tu IP un rato tras varios intentos fallidos, o la IPC no permite acceso remoto. Espera y recarga.</p>
 						</details>
 						<details class="faq">
+							<summary>¿Cómo actualizo el plugin?</summary>
+							<p>Cuando sale una versión nueva, este panel muestra un aviso con lo que cambió y un enlace de descarga. Para que ASF instale las versiones nuevas solo, añade <code>"PluginsUpdateList": ["AchievementDrift"]</code> a <code>config/ASF.json</code> y reinicia ASF; revisa al arrancar y luego cada <code>UpdatePeriod</code> horas (24 por defecto).</p>
+						</details>
+						<details class="faq">
 							<summary>La página se ve a medio actualizar</summary>
 							<p>Tu navegador guardó archivos viejos en caché. Recarga con <kbd>Ctrl</kbd> + <kbd>F5</kbd>.</p>
 						</details>
@@ -405,8 +413,49 @@
 		</div>
 	</dialog>
 
+	<dialog id="update-dialog" aria-labelledby="upd-title">
+		<div class="upd">
+			<div class="upd-head">
+				<div>
+					<h2 id="upd-title"></h2>
+					<p id="upd-current" class="upd-sub"></p>
+				</div>
+				<button type="button" class="dlg-close" id="upd-close" data-i18n-aria="close">×</button>
+			</div>
+			<div class="upd-body">
+				<section id="upd-changes-wrap">
+					<h3 data-i18n="updWhatsNew">What's new</h3>
+					<ul id="upd-changes"></ul>
+				</section>
+				<section id="upd-auto-on" class="upd-box ok" hidden>
+					<h3 data-i18n="updAutoOnTitle">Automatic updates are on</h3>
+					<p data-i18n="updAutoOn">ASF will install it by itself when it starts or on its next update check. You don't need to do anything.</p>
+				</section>
+				<section id="upd-auto-off" class="upd-box" hidden>
+					<h3 data-i18n="updAutoOffTitle">Update by itself from now on</h3>
+					<ol>
+						<li data-i18n="updStep1">Open config/ASF.json in your ASF folder.</li>
+						<li><span data-i18n="updStep2">Add this line (if you already have a PluginsUpdateList, add AchievementDrift to it):</span>
+							<div class="upd-snippet"><code id="upd-snippet">"PluginsUpdateList": ["AchievementDrift"]</code><button type="button" id="upd-copy" data-i18n="updCopy">Copy</button></div>
+						</li>
+						<li data-i18n="updStep3">Restart ASF. It will install this version and every new one by itself.</li>
+					</ol>
+					<p class="upd-sub" data-i18n="updManual">Or update by hand: download the zip, extract it into plugins/AchievementDrift/ and restart ASF.</p>
+				</section>
+			</div>
+			<div class="upd-foot">
+				<label class="check"><input type="checkbox" id="upd-dismiss"><span data-i18n="updDontShow">Don't show again for this version</span></label>
+				<div class="upd-actions">
+					<a id="upd-notes" target="_blank" rel="noopener noreferrer" data-i18n="updNotes">Release notes on GitHub</a>
+					<a id="upd-download" class="btn" target="_blank" rel="noopener noreferrer"></a>
+				</div>
+			</div>
+		</div>
+	</dialog>
+
 	<script src="i18n.js?v=__DRIFT_VERSION__"></script>
 	<script src="achievements.js?v=__DRIFT_VERSION__"></script>
+	<script src="update.js?v=__DRIFT_VERSION__"></script>
 	<script src="app.js?v=__DRIFT_VERSION__"></script>
 </body>
 </html>

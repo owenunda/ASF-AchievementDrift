@@ -14,7 +14,7 @@ Plugin para [ArchiSteamFarm](https://github.com/JustArchiNET/ArchiSteamFarm) que
 
 ## Qué hace
 
-- Los logros con menor % global de obtención tardan más y tienden a salir **al final**.
+- Los logros salen del % global de obtención más alto al más bajo: los raros salen **al final**, tras esperas más largas.
 - Cada juego tarda **como mínimo `MinDays` días de calendario** (30 por defecto) en completarse, mientras no amplíes el horario activo después de crear su plan (ver preguntas frecuentes).
 - El orden y los tiempos de desbloqueo son **aleatorios**.
 - Solo avanza en juegos que el bot **está jugando en ese momento** (`GamesPlayedWhileIdle` o el farmeo de cromos). Si un juego deja de jugarse, su progreso se pausa.
@@ -53,10 +53,10 @@ El plan de un juego se crea la primera vez que un juego elegible aparece en repr
 
 1. **Candidatos:** los logros no desbloqueados y no protegidos, cada uno con su % global de obtención `p` (acotado a `[0,1 ; 100]`; si Steam no lo da se usa 50).
 2. **Presupuesto:** `T = aleatorio(MinDays, MaxDays) × minutos de franja por día × (pendientes / total)`. En un día de calendario no caben más minutos activos que los de la franja, así que un juego empezado desde cero no se completa antes de `MinDays` días mientras no se amplíe el horario `ActiveHours` después de crear el plan (el plan se mide en minutos activos: ampliar la franja da más minutos por día).
-3. **Orden:** cada logro recibe la clave `k = U^(1/p)` con `U` uniforme en `(0,1)` y se ordena por `k` descendente (muestreo ponderado). Los comunes tienden a salir antes y los raros al final.
+3. **Orden:** del `p` más alto al más bajo; los logros con el mismo `p` se ordenan al azar. Los planes creados por versiones anteriores se reordenan igual al cargarse, reutilizando sus tiempos planificados, así que su duración no cambia.
 4. **Espaciado:** el hueco previo de cada logro es `(1/√p) × aleatorio(0,5 ; 1,5)`. Los huecos se escalan para que sumen `T`, con un mínimo de 15 minutos activos entre logros.
 
-**Ejemplo:** horario `10:00-01:00` (15 h = 900 minutos al día), `MinDays = 30` y `MaxDays = 45`. El presupuesto de un juego nuevo está entre 30 × 900 = **27 000** y 45 × 900 = **40 500** minutos activos. Un logro del 2 % espera en promedio unas 6 veces más que uno del 80 % (`√(80/2) ≈ 6,3`), y el del 2 % sale después del del 80 % en aproximadamente el 97 % de los planes.
+**Ejemplo:** horario `10:00-01:00` (15 h = 900 minutos al día), `MinDays = 30` y `MaxDays = 45`. El presupuesto de un juego nuevo está entre 30 × 900 = **27 000** y 45 × 900 = **40 500** minutos activos. Un logro del 2 % espera en promedio unas 6 veces más que uno del 80 % (`√(80/2) ≈ 6,3`), y siempre sale después de él.
 
 Cada minuto (un «tick») el plugin suma un minuto activo a los juegos en progreso y desbloquea, como máximo, **un logro por tick y por bot**: el pendiente más antiguo cuyo momento ya llegó. Aunque se acumulen varios logros vencidos (por ejemplo tras una pausa), un mismo juego nunca desbloquea dos logros con menos de 15 minutos activos de diferencia.
 
@@ -114,6 +114,10 @@ Con los valores por defecto de ASF (`PluginsUpdateMode` = `Whitelist` y `Plugins
   "PluginsUpdateList": ["AchievementDrift"]
 }
 ```
+
+ASF revisa al arrancar y luego cada `UpdatePeriod` horas (24 por defecto). Da igual cuándo lo actives: en su siguiente revisión instala la última versión disponible.
+
+Cuando hay una versión nueva, el panel `/drift/` muestra un aviso con lo que cambió, un enlace de descarga para tu versión de ASF y, si las actualizaciones automáticas están desactivadas, cómo activarlas. Marca **No volver a mostrar para esta versión** para ocultarlo hasta la siguiente.
 
 Con `UpdateChannel` = `Stable` (el valor por defecto) ASF solo toma los releases marcados como estables/«latest»; con `PreRelease` también toma las versiones de prueba. `UpdateChannel` también se define en `config/ASF.json`. En ese archivo los valores de enumeración son numéricos: `PluginsUpdateMode`: `0` = `Whitelist`, `1` = `Blacklist`; `UpdateChannel`: `1` = `Stable`, `2` = `PreRelease`.
 
