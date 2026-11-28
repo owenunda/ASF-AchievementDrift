@@ -39,6 +39,18 @@ internal sealed class GamePlan {
 	public long PlanMinutes => Entries.Count == 0 ? 0 : Entries.MaxBy(static entry => entry.OffsetMinutes)!.OffsetMinutes;
 
 	public PlannedAchievement? GetNextPending() => Entries.Where(static entry => entry.State == EEntryState.Pending).MaxBy(static entry => -entry.OffsetMinutes); // MinBy no existe en builds recortadas de ASF
+
+	// Reparte los tiempos ya planificados de los pendientes para que salgan del % más alto al más bajo.
+	// Corrige planes antiguos (orden aleatorio ponderado) y logros de DLC añadidos al final, sin cambiar la duración del plan.
+	public void SortPendingByPercent() {
+		List<PlannedAchievement> pending = Entries.Where(static entry => entry.State == EEntryState.Pending).ToList();
+		List<long> offsets = pending.Select(static entry => entry.OffsetMinutes).OrderBy(static offset => offset).ToList();
+		List<PlannedAchievement> byPercent = pending.OrderBy(static entry => entry.OffsetMinutes).OrderByDescending(static entry => entry.GlobalPercent).ToList();
+
+		for (int i = 0; i < byPercent.Count; i++) {
+			byPercent[i].OffsetMinutes = offsets[i];
+		}
+	}
 }
 
 internal sealed class BotState {

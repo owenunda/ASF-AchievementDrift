@@ -23,6 +23,7 @@ internal static class PlanGenerator {
 		long budget = ComputeBudget(newOnes.Count, totalAchievements, config, windowMinutesPerDay, random);
 
 		plan.Entries.AddRange(Schedule(newOnes, budget, start, random));
+		plan.SortPendingByPercent();
 	}
 
 	internal static long ComputeBudget(int pendingCount, int totalCount, DriftConfig config, int windowMinutesPerDay, Random random) {
@@ -65,10 +66,11 @@ internal static class PlanGenerator {
 	internal static double NormalizePercent(double percent) => double.IsNaN(percent) ? DefaultPercent : Math.Min(100, Math.Max(MinPercent, percent));
 
 	private static List<PlannedAchievement> Schedule(IReadOnlyList<AchievementInfo> items, long budgetMinutes, long startOffset, Random random) {
-		// Orden aleatorio ponderado (Efraimidis-Spirakis): clave U^(1/p), mayor primero. Los comunes tienden a salir antes.
+		// Del % global más alto al más bajo, como un jugador real camino del 100 %; los empates se ordenan al azar
 		List<(AchievementInfo Item, double Percent)> ordered = items
-			.Select(item => (Item: item, Percent: NormalizePercent(item.GlobalPercent), Key: Math.Pow(1 - random.NextDouble(), 1 / NormalizePercent(item.GlobalPercent))))
-			.OrderByDescending(static entry => entry.Key)
+			.Select(item => (Item: item, Percent: NormalizePercent(item.GlobalPercent), Tie: random.NextDouble()))
+			.OrderByDescending(static entry => entry.Percent)
+			.ThenBy(static entry => entry.Tie)
 			.Select(static entry => (entry.Item, entry.Percent))
 			.ToList();
 
