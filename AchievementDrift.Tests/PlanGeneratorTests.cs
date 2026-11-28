@@ -47,21 +47,42 @@ public sealed class PlanGeneratorTests {
 	}
 
 	[TestMethod]
-	public void RareAchievementsTendToComeLast() {
-		int rareLast = 0;
+	public void UnlocksFromHighestToLowestPercent() {
+		for (int seed = 0; seed < 200; seed++) {
+			GamePlan plan = PlanGenerator.Create(1, "Juego", Items(15.8, 40.7, 10.6, 36.1, 27.9, 11, 24.2), 7, Fixed30, Window, new Random(seed), Now);
+			List<double> percents = plan.Entries.OrderBy(static e => e.OffsetMinutes).Select(static e => e.GlobalPercent).ToList();
 
-		for (int seed = 0; seed < 1000; seed++) {
-			GamePlan plan = PlanGenerator.Create(1, "Juego", [new AchievementInfo("COMMON", "Común", 80), new AchievementInfo("RARE", "Raro", 2)], 2, Fixed30, Window, new Random(seed), Now);
-
-			long common = plan.Entries.Single(static e => e.ApiName == "COMMON").OffsetMinutes;
-			long rare = plan.Entries.Single(static e => e.ApiName == "RARE").OffsetMinutes;
-
-			if (rare > common) {
-				rareLast++;
-			}
+			CollectionAssert.AreEqual(percents.OrderByDescending(static p => p).ToList(), percents, $"seed {seed}");
 		}
+	}
 
-		Assert.IsTrue(rareLast > 900, $"rareLast = {rareLast}");
+	[TestMethod]
+	public void SortPendingByPercentReordersOldPlansKeepingOffsets() {
+		GamePlan plan = new() {
+			Entries = [
+				new PlannedAchievement { ApiName = "RARE", GlobalPercent = 5, OffsetMinutes = 100 },
+				new PlannedAchievement { ApiName = "DONE", GlobalPercent = 1, OffsetMinutes = 150, State = EEntryState.Unlocked },
+				new PlannedAchievement { ApiName = "COMMON", GlobalPercent = 80, OffsetMinutes = 300 },
+				new PlannedAchievement { ApiName = "MID", GlobalPercent = 30, OffsetMinutes = 200 }
+			]
+		};
+
+		plan.SortPendingByPercent();
+
+		Assert.AreEqual(100, plan.Entries.Single(static e => e.ApiName == "COMMON").OffsetMinutes);
+		Assert.AreEqual(200, plan.Entries.Single(static e => e.ApiName == "MID").OffsetMinutes);
+		Assert.AreEqual(300, plan.Entries.Single(static e => e.ApiName == "RARE").OffsetMinutes);
+		Assert.AreEqual(150, plan.Entries.Single(static e => e.ApiName == "DONE").OffsetMinutes);
+	}
+
+	[TestMethod]
+	public void AppendedHighPercentAchievementMovesAheadOfRareOnes() {
+		GamePlan plan = PlanGenerator.Create(1, "Juego", Items(50, 5), 2, Fixed30, Window, new Random(1), Now);
+
+		PlanGenerator.Append(plan, [new AchievementInfo("DLC", "DLC", 90)], 3, Fixed30, Window, new Random(2));
+
+		List<double> percents = plan.Entries.OrderBy(static e => e.OffsetMinutes).Select(static e => e.GlobalPercent).ToList();
+		CollectionAssert.AreEqual(new List<double> { 90, 50, 5 }, percents);
 	}
 
 	[TestMethod]

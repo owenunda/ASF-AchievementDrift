@@ -68,7 +68,15 @@ internal static class DriftRuntime {
 		return BuildGame(appId, storeName, live, percents, stored, window);
 	}
 
-	internal static async Task<BotState> LoadStateAsync(string botName) => await JsonFileStore.LoadAsync<BotState>(BotRunner.StateFileName(botName)).ConfigureAwait(false) ?? new BotState();
+	internal static async Task<BotState> LoadStateAsync(string botName) {
+		BotState state = await JsonFileStore.LoadAsync<BotState>(BotRunner.StateFileName(botName)).ConfigureAwait(false) ?? new BotState();
+
+		foreach (GamePlan plan in state.Plans.Values) {
+			plan.SortPendingByPercent();
+		}
+
+		return state;
+	}
 
 	internal static void RegisterHandler(Bot bot, StatsHandler handler) => Handlers[bot] = handler;
 
